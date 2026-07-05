@@ -3,6 +3,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useAwardXP } from "@/hooks/useAwardXP";
 import { useToast } from "@/hooks/use-toast";
 import { API_BASE_URL } from "@/config/api";
+import { computeStudyRemaining } from "@/hooks/studyTimer";
 // UI tab labels don't match the DB's session status values, so each tab
 // must be translated to the status (or statuses) it represents before filtering.
 const TAB_TO_STATUS: Record<string, string[]> = {
@@ -169,9 +170,7 @@ export function useSessions(user: any) {
   useEffect(() => {
     if (!selectedSession) return;
     const timer = setInterval(() => {
-      const start = new Date(selectedSession.start_time || selectedSession.created_at).getTime();
-      const elapsed = Math.floor((Date.now() - start) / 1000);
-      const remaining = Math.max(0, 3600 - elapsed);
+      const remaining = computeStudyRemaining(selectedSession, Date.now());
 
       setStudyTime(remaining);
 
